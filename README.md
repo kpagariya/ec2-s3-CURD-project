@@ -13,7 +13,10 @@ A Flask web application for uploading, managing, and organizing images in AWS S3
 - 📋 **List Images** - View all images in your S3 bucket with metadata
 - ⬇️ **Download Images** - Download images directly from the browser
 - 🗑️ **Delete Images** - Remove images from S3 with confirmation
-- 🔍 **Image Preview** - Click to view full-size images in a modal
+- 🔍 **Photo Feed** - Double-click a photo to like it
+- 📱 **Instagram-style UI** - Feed, stories bar, profile grid and dark mode
+- ✏️ **Edit Posts** - Change caption, location and filter
+- ❤️ **Likes, Comments & Saves** - Stored as JSON files under `_meta/` in the same bucket
 - 🔌 **REST API** - Full API endpoints for programmatic access
 - 🏥 **Health Checks** - Built-in health endpoints for monitoring
 - 🚀 **CI/CD Pipeline** - Complete Jenkins pipeline for automated deployment
@@ -105,6 +108,11 @@ Visit `http://localhost:5000` in your browser.
 | GET | `/api/images` | List all images (JSON) |
 | POST | `/api/upload` | Upload image (API) |
 | DELETE | `/api/delete/<key>` | Delete image (API) |
+| PUT | `/api/posts/<key>` | Edit caption, location, filter |
+| POST | `/api/posts/<key>/like` | Like or unlike |
+| POST | `/api/posts/<key>/save` | Save or unsave |
+| POST | `/api/posts/<key>/comments` | Add a comment |
+| DELETE | `/api/posts/<key>/comments/<id>` | Delete a comment |
 | GET | `/health` | Application health check |
 | GET | `/health/s3` | S3 connectivity check |
 

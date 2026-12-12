@@ -3,772 +3,490 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>S3 Image Manager</title>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>Christ University (Lavasa Campus) Instagram</title>
+    <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-primary: #0a0e14;
-            --bg-secondary: #131920;
-            --bg-tertiary: #1a2129;
-            --accent-cyan: #39bae6;
-            --accent-orange: #ff8f40;
-            --accent-green: #7fd962;
-            --accent-red: #f07178;
-            --accent-purple: #d2a6ff;
-            --text-primary: #e6e6e6;
-            --text-secondary: #8c919a;
-            --border-color: #2a323c;
-            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --bg: #fafafa; --card: #fff; --text: #262626; --muted: #737373;
+            --border: #dbdbdb; --accent: #0095f6; --danger: #ed4956;
+            --ring: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
         }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        @media (prefers-color-scheme: dark) {
+            :root { --bg: #000; --card: #0f0f0f; --text: #f5f5f5; --muted: #a8a8a8; --border: #262626; }
         }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: 'Outfit', sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            min-height: 100vh;
-            background-image: 
-                radial-gradient(ellipse at top left, rgba(57, 186, 230, 0.08) 0%, transparent 50%),
-                radial-gradient(ellipse at bottom right, rgba(255, 143, 64, 0.06) 0%, transparent 50%),
-                linear-gradient(135deg, var(--bg-primary) 0%, #0d1117 100%);
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
-
-        /* Header */
-        header {
-            text-align: center;
-            margin-bottom: 3rem;
-            padding: 2rem 0;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .logo-icon {
-            width: 56px;
-            height: 56px;
-            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.8rem;
-            box-shadow: 0 4px 24px rgba(57, 186, 230, 0.3);
-        }
-
-        h1 {
-            font-size: 2.5rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, var(--text-primary), var(--accent-cyan));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .subtitle {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-            margin-top: 0.5rem;
-        }
-
-        /* Flash Messages */
-        .flash-messages {
-            position: fixed;
-            top: 1.5rem;
-            right: 1.5rem;
-            z-index: 1000;
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        .flash {
-            padding: 1rem 1.5rem;
-            border-radius: 12px;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            animation: slideIn 0.3s ease-out;
-            box-shadow: var(--card-shadow);
-        }
-
-        .flash.success {
-            background: linear-gradient(135deg, rgba(127, 217, 98, 0.2), rgba(127, 217, 98, 0.1));
-            border: 1px solid rgba(127, 217, 98, 0.3);
-            color: var(--accent-green);
-        }
-
-        .flash.error {
-            background: linear-gradient(135deg, rgba(240, 113, 120, 0.2), rgba(240, 113, 120, 0.1));
-            border: 1px solid rgba(240, 113, 120, 0.3);
-            color: var(--accent-red);
-        }
-
-        @keyframes slideIn {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-
-        /* Upload Section */
-        .upload-section {
-            background: var(--bg-secondary);
-            border-radius: 20px;
-            padding: 2.5rem;
-            margin-bottom: 3rem;
-            border: 1px solid var(--border-color);
-            box-shadow: var(--card-shadow);
-        }
-
-        .upload-title {
-            font-size: 1.4rem;
-            font-weight: 600;
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .upload-zone {
-            border: 2px dashed var(--border-color);
-            border-radius: 16px;
-            padding: 3rem;
-            text-align: center;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            background: var(--bg-tertiary);
-        }
-
-        .upload-zone:hover, .upload-zone.dragover {
-            border-color: var(--accent-cyan);
-            background: rgba(57, 186, 230, 0.05);
-        }
-
-        .upload-zone-icon {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-            display: block;
-        }
-
-        .upload-zone-text {
-            font-size: 1.1rem;
-            color: var(--text-secondary);
-            margin-bottom: 0.5rem;
-        }
-
-        .upload-zone-hint {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-            opacity: 0.7;
-        }
-
-        #file-input {
-            display: none;
-        }
-
-        .file-info {
-            margin-top: 1.5rem;
-            padding: 1rem;
-            background: var(--bg-primary);
-            border-radius: 12px;
-            display: none;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .file-info.show {
-            display: flex;
-        }
-
-        .file-preview {
-            width: 60px;
-            height: 60px;
-            border-radius: 10px;
-            object-fit: cover;
-        }
-
-        .file-details {
-            flex: 1;
-        }
-
-        .file-name {
-            font-weight: 500;
-            margin-bottom: 0.25rem;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.9rem;
-        }
-
-        .file-size {
-            color: var(--text-secondary);
-            font-size: 0.85rem;
-        }
-
-        .btn {
-            padding: 0.875rem 1.75rem;
-            border-radius: 12px;
-            font-weight: 600;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            border: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-family: 'Outfit', sans-serif;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent-cyan), #2ca8d4);
-            color: var(--bg-primary);
-            box-shadow: 0 4px 16px rgba(57, 186, 230, 0.3);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(57, 186, 230, 0.4);
-        }
-
-        .btn-primary:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .btn-danger {
-            background: linear-gradient(135deg, var(--accent-red), #d45f66);
-            color: white;
-        }
-
-        .btn-danger:hover {
-            transform: translateY(-2px);
-        }
-
-        .btn-secondary {
-            background: var(--bg-tertiary);
-            color: var(--text-primary);
-            border: 1px solid var(--border-color);
-        }
-
-        .btn-secondary:hover {
-            background: var(--border-color);
-        }
-
-        .btn-sm {
-            padding: 0.5rem 1rem;
-            font-size: 0.875rem;
-            border-radius: 8px;
-        }
-
-        .upload-actions {
-            margin-top: 1.5rem;
-            display: flex;
-            justify-content: center;
-        }
-
-        /* Gallery Section */
-        .gallery-section {
-            margin-top: 2rem;
-        }
-
-        .gallery-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2rem;
-        }
-
-        .gallery-title {
-            font-size: 1.4rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .image-count {
-            background: var(--bg-tertiary);
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        .gallery-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .image-card {
-            background: var(--bg-secondary);
-            border-radius: 16px;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-        }
-
-        .image-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-            border-color: var(--accent-cyan);
-        }
-
-        .image-wrapper {
-            position: relative;
-            aspect-ratio: 16/12;
-            overflow: hidden;
-            background: var(--bg-tertiary);
-        }
-
-        .image-wrapper img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.3s ease;
-        }
-
-        .image-card:hover .image-wrapper img {
-            transform: scale(1.05);
-        }
-
-        .image-overlay {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 50%);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            display: flex;
-            align-items: flex-end;
-            padding: 1rem;
-        }
-
-        .image-card:hover .image-overlay {
-            opacity: 1;
-        }
-
-        .image-info {
-            padding: 1rem;
-        }
-
-        .image-name {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-            color: var(--text-primary);
-            margin-bottom: 0.5rem;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .image-meta {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-        }
-
-        .image-actions {
-            display: flex;
-            gap: 0.5rem;
-            padding: 0 1rem 1rem;
-        }
-
-        .image-actions .btn {
-            flex: 1;
-            justify-content: center;
-        }
-
-        /* Empty State */
-        .empty-state {
-            text-align: center;
-            padding: 4rem 2rem;
-            background: var(--bg-secondary);
-            border-radius: 20px;
-            border: 1px dashed var(--border-color);
-        }
-
-        .empty-state-icon {
-            font-size: 4rem;
-            margin-bottom: 1.5rem;
-            opacity: 0.5;
-        }
-
-        .empty-state-title {
-            font-size: 1.4rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-
-        .empty-state-text {
-            color: var(--text-secondary);
-        }
-
-        /* Error Banner */
-        .error-banner {
-            background: linear-gradient(135deg, rgba(240, 113, 120, 0.15), rgba(240, 113, 120, 0.05));
-            border: 1px solid rgba(240, 113, 120, 0.3);
-            border-radius: 12px;
-            padding: 1.25rem 1.5rem;
-            margin-bottom: 2rem;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            color: var(--accent-red);
-        }
-
-        /* Loading Spinner */
-        .spinner {
-            width: 20px;
-            height: 20px;
-            border: 2px solid transparent;
-            border-top-color: currentColor;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        /* Modal */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(4px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1001;
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.3s ease;
-        }
-
-        .modal-overlay.show {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .modal {
-            background: var(--bg-secondary);
-            border-radius: 20px;
-            max-width: 90vw;
-            max-height: 90vh;
-            overflow: hidden;
-            transform: scale(0.9);
-            transition: transform 0.3s ease;
-        }
-
-        .modal-overlay.show .modal {
-            transform: scale(1);
-        }
-
-        .modal-image {
-            max-width: 100%;
-            max-height: 80vh;
-            display: block;
-        }
-
-        .modal-close {
-            position: absolute;
-            top: 1rem;
-            right: 1rem;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: var(--bg-secondary);
-            border: none;
-            color: var(--text-primary);
-            cursor: pointer;
-            font-size: 1.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s ease;
-        }
-
-        .modal-close:hover {
-            background: var(--accent-red);
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .container {
-                padding: 1rem;
-            }
-
-            h1 {
-                font-size: 1.8rem;
-            }
-
-            .upload-section {
-                padding: 1.5rem;
-            }
-
-            .upload-zone {
-                padding: 2rem 1rem;
-            }
-
-            .gallery-grid {
-                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-            }
-
-            .gallery-header {
-                flex-direction: column;
-                gap: 1rem;
-                align-items: flex-start;
-            }
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg); color: var(--text); font-size: 14px;
+        }
+        button, input, textarea { font: inherit; color: inherit; }
+        button { background: none; border: none; cursor: pointer; }
+        a { color: inherit; text-decoration: none; }
+        [hidden] { display: none !important; }
+        svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+        nav { position: sticky; top: 0; z-index: 10; background: var(--card); border-bottom: 1px solid var(--border); }
+        .nav-inner { max-width: 935px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; }
+        .brand { font-family: 'Grand Hotel', cursive; font-size: clamp(18px, 4.5vw, 30px); line-height: 1.2; min-width: 0; }
+        .nav-actions { display: flex; gap: 18px; flex: none; margin-left: 12px; }
+        .nav-actions button.active svg { stroke-width: 3; }
+
+        main { max-width: 935px; margin: 0 auto; padding: 20px 12px 60px; }
+        .notice { max-width: 470px; margin: 0 auto 16px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+        .notice.error { color: var(--danger); border-color: var(--danger); }
+
+        .stories { max-width: 470px; margin: 0 auto 16px; display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; }
+        .story { flex: 0 0 66px; text-align: center; font-size: 12px; }
+        .ring { display: block; width: 66px; height: 66px; border-radius: 50%; padding: 2px; background: var(--ring); }
+        .ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid var(--card); }
+        .story span.label { display: block; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--ring); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; flex: none; text-transform: uppercase; }
+
+        .post { max-width: 470px; margin: 0 auto 20px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; scroll-margin-top: 64px; }
+        .post-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+        .post-head .who { flex: 1; min-width: 0; }
+        .location { font-size: 12px; color: var(--muted); }
+        .menu { position: relative; }
+        .menu-list { position: absolute; right: 0; top: 100%; z-index: 2; min-width: 150px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,.2); overflow: hidden; }
+        .menu-list > * { display: block; width: 100%; text-align: left; padding: 11px 16px; }
+        .menu-list > *:hover { background: var(--bg); }
+        .danger { color: var(--danger); font-weight: 600; }
+
+        .photo { position: relative; aspect-ratio: 1; background: var(--bg); user-select: none; }
+        .photo img { width: 100%; height: 100%; object-fit: cover; }
+        .burst { position: absolute; inset: 0; margin: auto; width: 100px; height: 100px; color: #fff; fill: #fff; opacity: 0; pointer-events: none; }
+        .burst.go { animation: burst .8s ease-out; }
+        @keyframes burst { 0% { opacity: 0; transform: scale(.3); } 25% { opacity: 1; transform: scale(1.15); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+
+        .actions { display: flex; gap: 14px; padding: 10px 12px 6px; }
+        .actions .save { margin-left: auto; }
+        .like.on { color: var(--danger); }
+        .like.on svg, .save.on svg { fill: currentColor; }
+
+        .post-body { padding: 0 12px 10px; line-height: 1.45; overflow-wrap: anywhere; }
+        .likes { font-weight: 600; }
+        .caption { white-space: pre-wrap; }
+        .age { color: var(--muted); font-size: 12px; margin-top: 6px; }
+        .comment { display: flex; justify-content: space-between; gap: 8px; }
+        .comment button { color: var(--muted); }
+        .comment-form { display: flex; border-top: 1px solid var(--border); }
+        .comment-form input { flex: 1; min-width: 0; background: none; border: none; outline: none; padding: 12px; }
+        .link { color: var(--accent); font-weight: 600; padding: 0 12px; }
+
+        .profile { display: flex; align-items: center; gap: 28px; padding: 8px 8px 24px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+        .profile .avatar { width: 86px; height: 86px; font-size: 34px; }
+        .profile h2 { font-weight: 400; font-size: 20px; margin-bottom: 8px; }
+        .tabs { display: flex; justify-content: center; gap: 40px; margin-bottom: 8px; }
+        .tabs button { padding: 10px 0; color: var(--muted); font-weight: 600; border-top: 1px solid transparent; }
+        .tabs button.active { color: var(--text); border-top-color: var(--text); }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+        .tile { aspect-ratio: 1; position: relative; cursor: pointer; }
+        .tile img { width: 100%; height: 100%; object-fit: cover; }
+        .tile span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 16px; background: rgba(0,0,0,.4); color: #fff; font-weight: 700; opacity: 0; }
+        .tile:hover span, .tile:focus span { opacity: 1; }
+        .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+
+        dialog { margin: auto; width: min(460px, 94vw); max-height: 92vh; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--text); }
+        dialog::backdrop { background: rgba(0,0,0,.65); }
+        .dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid var(--border); }
+        .dialog-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+        .drop { display: block; border: 2px dashed var(--border); border-radius: 8px; padding: 30px 12px; text-align: center; cursor: pointer; color: var(--muted); }
+        .drop.over { border-color: var(--accent); }
+        #preview { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+        .field { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+        textarea.field { resize: vertical; min-height: 70px; }
+        .filters { display: flex; gap: 8px; overflow-x: auto; }
+        .filters label { flex: none; cursor: pointer; }
+        .filters input { position: absolute; opacity: 0; }
+        .filters span { display: block; padding: 6px 12px; border: 1px solid var(--border); border-radius: 16px; text-transform: capitalize; }
+        .filters input:checked + span { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+        .filters input:focus-visible + span { outline: 2px solid var(--accent); }
+        .primary { background: var(--accent); color: #fff; font-weight: 600; border-radius: 8px; padding: 10px; }
+        .primary:disabled { opacity: .5; cursor: default; }
+
+        @media (max-width: 500px) {
+            main { padding-left: 0; padding-right: 0; }
+            .post { border-radius: 0; border-left: none; border-right: none; }
+            .stories { padding-left: 12px; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <!-- Header -->
-        <header>
-            <div class="logo">
-                <div class="logo-icon">☁️</div>
-                <h1>S3 Image Manager</h1>
+    <svg xmlns="http://www.w3.org/2000/svg" hidden>
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></symbol>
+        <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21S3 15 3 8.8C3 6 5.2 4 7.7 4c1.800 0 3.400 1 4.300 2.600C12.900 5 14.500 4 16.300 4 18.800 4 21 6 21 8.800 21 15 12 21 12 21z"/></symbol>
+        <symbol id="i-comment" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.2 8L3 21l1.2-4.500A9 9 0 1 1 21 12z"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></symbol>
+        <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></symbol>
+        <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+    </svg>
+
+    <nav>
+        <div class="nav-inner">
+            <span class="brand">Christ University (Lavasa Campus) Instagram</span>
+            <div class="nav-actions">
+                <button type="button" id="nav-home" class="active" title="Home" aria-label="Home"><svg><use href="#i-home"/></svg></button>
+                <button type="button" id="nav-create" title="Upload Image" aria-label="Upload Image"><svg><use href="#i-plus"/></svg></button>
+                <button type="button" id="nav-profile" title="Profile" aria-label="Profile"><svg><use href="#i-user"/></svg></button>
             </div>
-            <p class="subtitle">Upload, manage, and organize your images in AWS S3</p>
-        </header>
-
-        <!-- Flash Messages -->
-        <div class="flash-messages" id="flash-messages">
-            {% with messages = get_flashed_messages(with_categories=true) %}
-                {% if messages %}
-                    {% for category, message in messages %}
-                        <div class="flash {{ category }}">
-                            {% if category == 'success' %}✓{% else %}⚠{% endif %}
-                            {{ message }}
-                        </div>
-                    {% endfor %}
-                {% endif %}
-            {% endwith %}
         </div>
+    </nav>
 
-        <!-- Error Banner -->
-        {% if error %}
-        <div class="error-banner">
-            <span>⚠️</span>
-            <span>{{ error }}</span>
-        </div>
-        {% endif %}
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="notice flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+        {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
 
-        <!-- Upload Section -->
-        <section class="upload-section">
-            <h2 class="upload-title">📤 Upload Image</h2>
-            <form id="upload-form" action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
-                <div class="upload-zone" id="upload-zone">
-                    <span class="upload-zone-icon">🖼️</span>
-                    <p class="upload-zone-text">Drag & drop your image here or click to browse</p>
-                    <p class="upload-zone-hint">Supports: PNG, JPG, JPEG, GIF, WebP, BMP (max 16MB)</p>
-                    <input type="file" id="file-input" name="file" accept=".png,.jpg,.jpeg,.gif,.webp,.bmp">
-                </div>
-                <div class="file-info" id="file-info">
-                    <img src="" alt="Preview" class="file-preview" id="file-preview">
-                    <div class="file-details">
-                        <div class="file-name" id="file-name"></div>
-                        <div class="file-size" id="file-size"></div>
+        <!-- Home feed -->
+        <section id="home">
+            {% if images %}
+            <div class="stories">
+                {% for image in images[:12] %}
+                <button type="button" class="story" data-goto="{{ loop.index0 }}">
+                    <span class="ring"><img src="{{ image.url }}" alt="" style="filter: {{ image.css_filter }}"></span>
+                    <span class="label">{{ image.caption or image.username }}</span>
+                </button>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% for image in images %}
+            <article class="post" id="post-{{ loop.index0 }}" data-key="{{ image.key }}" data-filter="{{ image.filter }}">
+                <header class="post-head">
+                    <div class="avatar">{{ image.username[:1] }}</div>
+                    <div class="who">
+                        <strong>{{ image.username }}</strong>
+                        <div class="location">{{ image.location }}</div>
                     </div>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="clearFile()">✕ Remove</button>
+                    <div class="menu">
+                        <button type="button" class="menu-btn" aria-label="Post options"><svg><use href="#i-more"/></svg></button>
+                        <div class="menu-list" hidden>
+                            <button type="button" class="edit">Edit post</button>
+                            <a href="{{ url_for('download', key=image.key) }}">Download</a>
+                            <form action="{{ url_for('delete', key=image.key) }}" method="post" class="delete-form">
+                                <button type="submit" class="danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="photo">
+                    <img src="{{ image.url }}" alt="{{ image.caption or 'Photo' }}" loading="lazy" style="filter: {{ image.css_filter }}">
+                    <svg class="burst"><use href="#i-heart"/></svg>
                 </div>
-                <div class="upload-actions">
-                    <button type="submit" class="btn btn-primary" id="upload-btn" disabled>
-                        <span id="upload-text">📤 Upload to S3</span>
-                        <span id="upload-spinner" class="spinner" style="display: none;"></span>
-                    </button>
+
+                <div class="actions">
+                    <button type="button" class="like {% if image.liked %}on{% endif %}" aria-label="Like" aria-pressed="{{ 'true' if image.liked else 'false' }}"><svg><use href="#i-heart"/></svg></button>
+                    <button type="button" class="focus-comment" aria-label="Comment"><svg><use href="#i-comment"/></svg></button>
+                    <a href="{{ url_for('download', key=image.key) }}" aria-label="Download" title="{{ image.size_kb }} KB"><svg><use href="#i-download"/></svg></a>
+                    <button type="button" class="save {% if image.saved %}on{% endif %}" aria-label="Save" aria-pressed="{{ 'true' if image.saved else 'false' }}"><svg><use href="#i-save"/></svg></button>
                 </div>
-            </form>
+
+                <div class="post-body">
+                    <div class="likes"><span class="like-count">{{ image.like_count }}</span> <span class="like-word">like{% if image.like_count != 1 %}s{% endif %}</span></div>
+                    <div class="caption-line" {% if not image.caption %}hidden{% endif %}><strong>{{ image.username }}</strong> <span class="caption">{{ image.caption }}</span></div>
+                    <div class="comments">
+                        {% for comment in image.comments %}
+                        <div class="comment" data-id="{{ comment.id }}">
+                            <span><strong>{{ comment.username }}</strong> {{ comment.text }}</span>
+                            <button type="button" aria-label="Delete comment">×</button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="age" title="{{ image.last_modified }} UTC">{{ image.age }}</div>
+                </div>
+
+                <form class="comment-form">
+                    <input name="text" placeholder="Add a comment..." maxlength="500" autocomplete="off" aria-label="Add a comment">
+                    <button type="submit" class="link">Post</button>
+                </form>
+            </article>
+            {% else %}
+            <div class="empty">
+                <h2>No posts yet</h2>
+                <p>Share your first photo with the + button.</p>
+            </div>
+            {% endfor %}
         </section>
 
-        <!-- Gallery Section -->
-        <section class="gallery-section">
-            <div class="gallery-header">
-                <h2 class="gallery-title">🖼️ Image Gallery</h2>
-                <span class="image-count">{{ images|length }} image{% if images|length != 1 %}s{% endif %}</span>
+        <!-- Profile grid -->
+        <section id="profile" hidden>
+            <div class="profile">
+                <div class="avatar" id="profile-avatar">{{ default_username[:1] }}</div>
+                <div>
+                    <h2 id="profile-name">{{ default_username }}</h2>
+                    <p><strong>{{ images|length }}</strong> post{% if images|length != 1 %}s{% endif %}
+                        &nbsp; <strong id="total-likes">0</strong> likes</p>
+                    <button type="button" class="link" id="rename" style="padding: 8px 0 0">Change username</button>
+                </div>
             </div>
-
-            {% if images %}
-            <div class="gallery-grid">
+            <div class="tabs">
+                <button type="button" class="active" data-tab="all">POSTS</button>
+                <button type="button" data-tab="saved">SAVED</button>
+            </div>
+            <div class="grid" id="grid">
                 {% for image in images %}
-                <div class="image-card">
-                    <div class="image-wrapper" onclick="openModal('{{ image.url }}')">
-                        <img src="{{ image.url }}" alt="{{ image.key }}" loading="lazy">
-                        <div class="image-overlay">
-                            <span style="color: white;">Click to view full size</span>
-                        </div>
-                    </div>
-                    <div class="image-info">
-                        <div class="image-name" title="{{ image.key }}">{{ image.key }}</div>
-                        <div class="image-meta">
-                            <span>{{ image.size_kb }} KB</span>
-                            <span>{{ image.last_modified }}</span>
-                        </div>
-                    </div>
-                    <div class="image-actions">
-                        <a href="{{ url_for('download', key=image.key) }}" class="btn btn-secondary btn-sm">
-                            ⬇️ Download
-                        </a>
-                        <a href="{{ url_for('delete', key=image.key) }}" class="btn btn-danger btn-sm" onclick="return confirm('Delete this image?')">
-                            🗑️ Delete
-                        </a>
-                    </div>
+                <div class="tile" data-goto="{{ loop.index0 }}" tabindex="0">
+                    <img src="{{ image.url }}" alt="{{ image.caption or 'Photo' }}" loading="lazy" style="filter: {{ image.css_filter }}">
+                    <span></span>
                 </div>
                 {% endfor %}
             </div>
-            {% else %}
-            <div class="empty-state">
-                <div class="empty-state-icon">📂</div>
-                <h3 class="empty-state-title">No images yet</h3>
-                <p class="empty-state-text">Upload your first image to get started</p>
-            </div>
-            {% endif %}
+            <p class="empty" id="grid-empty" hidden>Nothing here yet.</p>
         </section>
-    </div>
+    </main>
 
-    <!-- Image Modal -->
-    <div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
-        <button class="modal-close" onclick="closeModal()">✕</button>
-        <div class="modal" onclick="event.stopPropagation()">
-            <img src="" alt="Full size" class="modal-image" id="modal-image">
-        </div>
-    </div>
+    <!-- New post -->
+    <dialog id="create">
+        <div class="dialog-head"><strong>Upload Image</strong><button type="button" class="close" aria-label="Close">✕</button></div>
+        <form class="dialog-body" id="upload-form" action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+            <label class="drop" id="drop">
+                <span id="drop-text">Drag a photo here or click to choose<br><small>PNG, JPG, GIF, WebP or BMP, up to 16MB</small></span>
+                <img id="preview" alt="Preview" hidden>
+                <input type="file" id="file-input" name="file" accept=".png,.jpg,.jpeg,.gif,.webp,.bmp" hidden>
+            </label>
+            <div class="filters">
+                {% for name in filters %}
+                <label><input type="radio" name="filter" value="{{ name }}" {% if loop.first %}checked{% endif %}><span>{{ name }}</span></label>
+                {% endfor %}
+            </div>
+            <textarea class="field" name="caption" placeholder="Write a caption..." maxlength="2200"></textarea>
+            <input class="field" name="location" placeholder="Add location" maxlength="100">
+            <input type="hidden" name="username" id="upload-username">
+            <button type="submit" class="primary" id="share" disabled>Share</button>
+        </form>
+    </dialog>
+
+    <!-- Edit post -->
+    <dialog id="edit">
+        <div class="dialog-head"><strong>Edit post</strong><button type="button" class="close" aria-label="Close">✕</button></div>
+        <form class="dialog-body" id="edit-form">
+            <div class="filters">
+                {% for name in filters %}
+                <label><input type="radio" name="filter" value="{{ name }}"><span>{{ name }}</span></label>
+                {% endfor %}
+            </div>
+            <textarea class="field" name="caption" placeholder="Write a caption..." maxlength="2200"></textarea>
+            <input class="field" name="location" placeholder="Add location" maxlength="100">
+            <button type="submit" class="primary">Save changes</button>
+        </form>
+    </dialog>
 
     <script>
-        // DOM Elements
-        const uploadZone = document.getElementById('upload-zone');
-        const fileInput = document.getElementById('file-input');
-        const fileInfo = document.getElementById('file-info');
-        const filePreview = document.getElementById('file-preview');
-        const fileName = document.getElementById('file-name');
-        const fileSize = document.getElementById('file-size');
-        const uploadBtn = document.getElementById('upload-btn');
-        const uploadForm = document.getElementById('upload-form');
-        const modalOverlay = document.getElementById('modal-overlay');
-        const modalImage = document.getElementById('modal-image');
+        const FILTERS = {{ filters|tojson }};
+        const $ = (selector, root = document) => root.querySelector(selector);
+        const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+        const posts = $$('.post');
 
-        // Drag and drop handlers
-        uploadZone.addEventListener('click', () => fileInput.click());
-        
-        uploadZone.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            uploadZone.classList.add('dragover');
-        });
+        function username() {
+            return localStorage.getItem('username') || {{ default_username|tojson }};
+        }
 
-        uploadZone.addEventListener('dragleave', () => {
-            uploadZone.classList.remove('dragover');
-        });
+        function showUsername() {
+            $('#profile-name').textContent = username();
+            $('#profile-avatar').textContent = username()[0];
+            $('#upload-username').value = username();
+        }
 
-        uploadZone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            uploadZone.classList.remove('dragover');
-            const files = e.dataTransfer.files;
-            if (files.length > 0) {
-                fileInput.files = files;
-                handleFileSelect(files[0]);
+        async function api(post, path, method, body) {
+            const key = post.dataset.key.split('/').map(encodeURIComponent).join('/');
+            try {
+                const response = await fetch(`/api/posts/${key}${path}`, {
+                    method,
+                    headers: body ? { 'Content-Type': 'application/json' } : {},
+                    body: body ? JSON.stringify(body) : undefined
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error);
+                return data;
+            } catch (error) {
+                alert(`Something went wrong: ${error.message}`);
+                return null;
             }
-        });
-
-        fileInput.addEventListener('change', (e) => {
-            if (e.target.files.length > 0) {
-                handleFileSelect(e.target.files[0]);
-            }
-        });
-
-        function handleFileSelect(file) {
-            // Validate file type
-            const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp', 'image/bmp'];
-            if (!allowedTypes.includes(file.type)) {
-                alert('Invalid file type. Please select an image file.');
-                return;
-            }
-
-            // Validate file size (16MB)
-            if (file.size > 16 * 1024 * 1024) {
-                alert('File size exceeds 16MB limit.');
-                return;
-            }
-
-            // Show file info
-            fileName.textContent = file.name;
-            fileSize.textContent = formatFileSize(file.size);
-            
-            // Show preview
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                filePreview.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-
-            fileInfo.classList.add('show');
-            uploadBtn.disabled = false;
         }
 
-        function clearFile() {
-            fileInput.value = '';
-            fileInfo.classList.remove('show');
-            uploadBtn.disabled = true;
+        // Views
+        function show(view) {
+            $('#home').hidden = view !== 'home';
+            $('#profile').hidden = view !== 'profile';
+            $('#nav-home').classList.toggle('active', view === 'home');
+            $('#nav-profile').classList.toggle('active', view === 'profile');
+            if (view === 'profile') updateGrid();
         }
 
-        function formatFileSize(bytes) {
-            if (bytes === 0) return '0 Bytes';
-            const k = 1024;
-            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-            const i = Math.floor(Math.log(bytes) / Math.log(k));
-            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-        }
-
-        // Form submission
-        uploadForm.addEventListener('submit', function() {
-            document.getElementById('upload-text').style.display = 'none';
-            document.getElementById('upload-spinner').style.display = 'inline-block';
-            uploadBtn.disabled = true;
-        });
-
-        // Modal functions
-        function openModal(url) {
-            modalImage.src = url;
-            modalOverlay.classList.add('show');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeModal() {
-            modalOverlay.classList.remove('show');
-            document.body.style.overflow = '';
-        }
-
-        // Close modal on escape key
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeModal();
-        });
-
-        // Auto-hide flash messages
-        setTimeout(() => {
-            const flashes = document.querySelectorAll('.flash');
-            flashes.forEach(flash => {
-                flash.style.animation = 'slideIn 0.3s ease-out reverse';
-                setTimeout(() => flash.remove(), 300);
+        function updateGrid() {
+            const savedOnly = $('.tabs .active').dataset.tab === 'saved';
+            let visible = 0, total = 0;
+            $$('.tile').forEach((tile, i) => {
+                const post = posts[i];
+                const likes = Number($('.like-count', post).textContent);
+                total += likes;
+                $('span', tile).textContent = `♥ ${likes}   💬 ${$$('.comment', post).length}`;
+                tile.hidden = savedOnly && !$('.save', post).classList.contains('on');
+                if (!tile.hidden) visible++;
+                $('img', tile).style.filter = $('.photo img', post).style.filter;
             });
-        }, 5000);
+            $('#total-likes').textContent = total;
+            $('#grid-empty').hidden = visible > 0;
+        }
+
+        $('#nav-home').onclick = () => { show('home'); scrollTo(0, 0); };
+        $('#nav-profile').onclick = () => show('profile');
+        $('#nav-create').onclick = () => $('#create').showModal();
+        $$('.tabs button').forEach(tab => tab.onclick = () => {
+            $$('.tabs button').forEach(other => other.classList.toggle('active', other === tab));
+            updateGrid();
+        });
+        $$('[data-goto]').forEach(item => {
+            const go = () => { show('home'); posts[item.dataset.goto].scrollIntoView({ behavior: 'smooth' }); };
+            item.onclick = go;
+            item.onkeydown = e => { if (e.key === 'Enter') go(); };
+        });
+        $('#rename').onclick = () => {
+            const name = (prompt('New username', username()) || '').trim().slice(0, 30);
+            if (name) { localStorage.setItem('username', name); showUsername(); }
+        };
+        $$('dialog .close').forEach(button => button.onclick = () => button.closest('dialog').close());
+        document.addEventListener('click', e => {
+            $$('.menu').forEach(menu => {
+                const list = $('.menu-list', menu);
+                list.hidden = !(e.target.closest('.menu-btn') && menu.contains(e.target) && list.hidden);
+            });
+        });
+
+        // Posts
+        let editing = null;
+
+        async function toggle(post, action) {
+            const button = $(`.${action}`, post);
+            if (button.disabled) return;
+            button.disabled = true;
+            const data = await api(post, `/${action}`, 'POST', {});
+            button.disabled = false;
+            if (!data) return;
+            button.classList.toggle('on', data.active);
+            button.setAttribute('aria-pressed', data.active);
+            if (action === 'like') {
+                $('.like-count', post).textContent = data.count;
+                $('.like-word', post).textContent = data.count === 1 ? 'like' : 'likes';
+            }
+        }
+
+        function addComment(post, comment) {
+            const row = document.createElement('div');
+            row.className = 'comment';
+            row.dataset.id = comment.id;
+            const text = document.createElement('span');
+            const name = document.createElement('strong');
+            name.textContent = comment.username;
+            text.append(name, ` ${comment.text}`);
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.textContent = '×';
+            remove.setAttribute('aria-label', 'Delete comment');
+            row.append(text, remove);
+            $('.comments', post).append(row);
+        }
+
+        posts.forEach(post => {
+            $('.like', post).onclick = () => toggle(post, 'like');
+            $('.save', post).onclick = () => toggle(post, 'save');
+            $('.focus-comment', post).onclick = () => $('.comment-form input', post).focus();
+
+            // Double click or double tap to like
+            $('.photo', post).addEventListener('dblclick', () => {
+                const burst = $('.burst', post);
+                burst.classList.remove('go');
+                burst.getBoundingClientRect();
+                burst.classList.add('go');
+                if (!$('.like', post).classList.contains('on')) toggle(post, 'like');
+            });
+
+            $('.comment-form', post).onsubmit = async e => {
+                e.preventDefault();
+                const input = e.target.elements.text;
+                const button = $('button', e.target);
+                if (!input.value.trim() || button.disabled) return;
+                button.disabled = true;
+                const comment = await api(post, '/comments', 'POST', { text: input.value, username: username() });
+                button.disabled = false;
+                if (comment) { addComment(post, comment); input.value = ''; }
+            };
+
+            $('.comments', post).onclick = async e => {
+                if (e.target.tagName !== 'BUTTON' || !confirm('Delete this comment?')) return;
+                const row = e.target.closest('.comment');
+                if (await api(post, `/comments/${row.dataset.id}`, 'DELETE')) row.remove();
+            };
+
+            $('.delete-form', post).onsubmit = e => {
+                if (!confirm('Delete this post? This cannot be undone.')) e.preventDefault();
+            };
+
+            $('.edit', post).onclick = () => {
+                editing = post;
+                const form = $('#edit-form');
+                form.elements.caption.value = $('.caption', post).textContent;
+                form.elements.location.value = $('.location', post).textContent;
+                form.elements.filter.value = post.dataset.filter;
+                $('#edit').showModal();
+            };
+        });
+
+        $('#edit-form').onsubmit = async e => {
+            e.preventDefault();
+            const data = await api(editing, '', 'PUT', Object.fromEntries(new FormData(e.target)));
+            if (!data) return;
+            $('.caption', editing).textContent = data.caption;
+            $('.caption-line', editing).hidden = !data.caption;
+            $('.location', editing).textContent = data.location;
+            editing.dataset.filter = data.filter;
+            $('.photo img', editing).style.filter = FILTERS[data.filter];
+            $('#edit').close();
+        };
+
+        // Upload
+        const drop = $('#drop');
+        const fileInput = $('#file-input');
+
+        function choose(file) {
+            const tooBig = file && file.size > 16 * 1024 * 1024;
+            const wrongType = file && !/\.(png|jpe?g|gif|webp|bmp)$/i.test(file.name);
+            if (tooBig || wrongType) {
+                alert(tooBig ? 'File size exceeds 16MB limit.' : 'Please choose an image file.');
+                fileInput.value = '';
+                file = null;
+            }
+            $('#preview').hidden = !file;
+            $('#drop-text').hidden = !!file;
+            $('#share').disabled = !file;
+            if (file) $('#preview').src = URL.createObjectURL(file);
+        }
+
+        fileInput.onchange = () => choose(fileInput.files[0]);
+        drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+        drop.ondragleave = () => drop.classList.remove('over');
+        drop.ondrop = e => {
+            e.preventDefault();
+            drop.classList.remove('over');
+            fileInput.files = e.dataTransfer.files;
+            choose(fileInput.files[0]);
+        };
+        $$('#upload-form input[name="filter"]').forEach(radio => {
+            radio.onchange = () => $('#preview').style.filter = FILTERS[radio.value];
+        });
+        $('#upload-form').onsubmit = () => {
+            $('#share').disabled = true;
+            $('#share').textContent = 'Sharing...';
+        };
+
+        showUsername();
     </script>
 </body>
 </html>
-

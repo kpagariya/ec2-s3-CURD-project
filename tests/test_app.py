@@ -252,6 +252,43 @@ class TestDeleteRoute:
         assert 'Successfully deleted' in data['message']
 
 
+class TestPosts:
+    """Tests for captions, likes, comments and editing"""
+
+    @pytest.fixture
+    def post(self, mock_s3):
+        mock_s3.put_object(Bucket='test-bucket', Key='test.jpg', Body=b'test', ContentType='image/jpeg')
+        return mock_s3
+
+    def test_upload_saves_caption_and_shows_it(self, client):
+        data = {'file': (BytesIO(b'img'), 'a.png', 'image/png'), 'caption': 'Sunset <b>', 'filter': 'mono'}
+        response = client.post('/upload', data=data, content_type='multipart/form-data', follow_redirects=True)
+        assert b'Sunset &lt;b&gt;' in response.data
+        assert b'grayscale(1)' in response.data
+
+    def test_update_post(self, client, post):
+        response = client.put('/api/posts/test.jpg', json={'caption': 'New', 'filter': 'bogus'})
+        assert response.get_json() == {'caption': 'New', 'location': '', 'filter': 'normal'}
+
+    def test_like_and_unlike(self, client, post):
+        assert client.post('/api/posts/test.jpg/like', json={}).get_json() == {'active': True, 'count': 1}
+        assert client.post('/api/posts/test.jpg/like', json={}).get_json() == {'active': False, 'count': 0}
+
+    def test_add_and_delete_comment(self, client, post):
+        comment = client.post('/api/posts/test.jpg/comments', json={'text': 'Nice'}).get_json()
+        assert b'Nice' in client.get('/').data
+        client.delete(f"/api/posts/test.jpg/comments/{comment['id']}")
+        assert b'Nice' not in client.get('/').data
+
+    def test_missing_post(self, client):
+        assert client.post('/api/posts/none.jpg/like', json={}).status_code == 404
+
+    def test_delete_removes_details(self, client, post):
+        client.post('/api/posts/test.jpg/like', json={})
+        client.post('/delete/test.jpg')
+        assert 'Contents' not in post.list_objects_v2(Bucket='test-bucket')
+
+
 class TestDownloadRoute:
     """Tests for download functionality"""
     
